@@ -1,6 +1,0 @@
-{
-  "issuer": "IntelliDwell Server Health",
-  "label": "Tanner23456",
-  "base32": "JBIHOXTWMMSGK526ERTWSSLWENGFON2QHEXHOSDEOU2FKVLMEFNQ",
-  "otpauth_url": "otpauth://totp/IntelliDwell%20Server%20Health%20(Tanner23456)?secret=JBIHOXTWMMSGK526ERTWSSLWENGFON2QHEXHOSDEOU2FKVLMEFNQ"
-}

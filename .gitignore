@@ -10,3 +10,5 @@ yarn-error.log*
 dist/
 build/
 .DS_Store
+
+server_health_totp.json
