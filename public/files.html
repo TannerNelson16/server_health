@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>File Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Share+Tech+Mono&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body class="files-page">
+  <div id="login-overlay" class="login-portal">
+    <div class="login-panel glass-panel">
+      <div class="security-badge-container"><div class="security-badge-shield">⌁</div><div class="security-badge-glow"></div></div>
+      <h2 class="login-title font-orbitron color-cyan">FILE EXPLORER ACCESS</h2>
+      <p class="login-subtitle font-mono font-xs color-cyan">Authenticate to browse, download, and upload files inside the allowed root.</p>
+      <form id="login-form" class="login-form">
+        <div class="input-field-group"><label for="operator-id" class="input-label font-orbitron">OPERATOR ID</label><div class="input-container"><input type="text" id="operator-id" class="hud-input font-mono" autocomplete="username" required></div></div>
+        <div class="input-field-group"><label for="decrypt-key" class="input-label font-orbitron">PASSKEY</label><div class="input-container"><input type="password" id="decrypt-key" class="hud-input font-mono" autocomplete="current-password" required></div></div>
+        <div class="input-field-group"><label for="totp-code" class="input-label font-orbitron">AUTH CODE</label><div class="input-container"><input type="text" id="totp-code" class="hud-input font-mono" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" required></div></div>
+        <button type="submit" class="hud-btn login-btn"><span class="btn-deco-bar"></span>OPEN FILE EXPLORER</button>
+      </form>
+      <div id="totp-setup" class="totp-setup-panel hidden"><img id="totp-qr" class="totp-qr" alt="Authenticator QR code"><div class="totp-copy font-mono">Manual key: <span id="totp-manual-key"></span></div></div>
+      <div id="login-status-log" class="diagnostics-log color-amber font-mono">Awaiting credentials...</div>
+    </div>
+  </div>
+
+  <div class="crt-overlay"></div>
+  <div class="hologram-flicker"></div>
+  <div class="ambient-glow"></div>
+
+  <div class="files-shell-layout">
+    <header class="hud-header terminal-page-header">
+      <div class="header-left"><div class="system-status-indicator active"><span class="pulse-dot"></span><span class="status-lbl">FILES ONLINE</span></div><div class="glitch-title" data-text="N.E.L.S.O.N. S.E.R.V.E.R // FILE EXPLORER">N.E.L.S.O.N. S.E.R.V.E.R // FILE EXPLORER</div></div>
+      <div class="header-center"><div class="server-node"><span class="node-tag">ROOT:</span><span id="files-root-display" class="node-val">LOADING...</span></div></div>
+      <div class="header-right"><a href="/" class="hud-btn nav-btn font-mono">DASHBOARD</a><a href="/terminal.html" class="hud-btn nav-btn font-mono">TERMINAL</a><button id="logout-btn" class="hud-btn nav-btn font-mono">LOG OUT</button></div>
+    </header>
+
+    <main class="files-main-panel">
+      <aside class="file-sidebar">
+        <div>
+          <h2 class="files-panel-title font-orbitron color-cyan">SESSION</h2>
+          <div class="files-status font-mono" id="files-status-log">Waiting for authenticated session...</div>
+        </div>
+        <div>
+          <span class="files-path-label font-mono">ALLOWED ROOT</span>
+          <div id="files-root-label" class="files-root-value font-mono">~</div>
+        </div>
+        <div>
+          <span class="files-path-label font-mono">CURRENT DIRECTORY</span>
+          <div id="files-current-label" class="files-path-value font-mono">--</div>
+        </div>
+        <div class="files-actions">
+          <button id="refresh-files-btn" class="hud-btn nav-btn font-mono">REFRESH</button>
+          <button id="up-dir-btn" class="hud-btn nav-btn font-mono">UP ONE</button>
+          <label class="hud-btn nav-btn font-mono files-upload-wrap">UPLOAD<input id="file-upload-input" class="files-upload-input" type="file"></label>
+        </div>
+        <div class="file-meta-grid">
+          <div class="file-meta-card"><span class="file-meta-label font-mono">DIRECTORIES</span><div id="dir-count" class="file-meta-value font-orbitron">0</div></div>
+          <div class="file-meta-card"><span class="file-meta-label font-mono">FILES</span><div id="file-count" class="file-meta-value font-orbitron">0</div></div>
+        </div>
+      </aside>
+
+      <section class="file-browser-panel">
+        <div class="file-browser-head">
+          <div class="file-browser-title-group">
+            <h2 class="files-panel-title font-orbitron color-cyan">DIRECTORY CONTENTS</h2>
+            <div id="files-breadcrumb" class="files-path-value font-mono">--</div>
+          </div>
+          <div class="file-browser-actions">
+            <button id="open-root-btn" class="hud-btn nav-btn font-mono">GO ROOT</button>
+          </div>
+        </div>
+
+        <div class="file-table-wrap">
+          <table class="file-table font-mono">
+            <thead>
+              <tr>
+                <th>NAME</th>
+                <th>TYPE</th>
+                <th>SIZE</th>
+                <th>MODIFIED</th>
+                <th>ACTION</th>
+              </tr>
+            </thead>
+            <tbody id="file-table-body">
+              <tr><td colspan="5" class="file-empty-state">Loading directory listing...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="files.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+[Unit]
+Description=Server Health Dashboard
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/home/nelsonserver/websites/server_health
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /home/nelsonserver/websites/server_health/server.js
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

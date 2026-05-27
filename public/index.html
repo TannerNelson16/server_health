@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Server Health Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Share+Tech+Mono&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <div id="login-overlay" class="login-portal">
+    <div class="login-panel glass-panel">
+      <div class="security-badge-container">
+        <div class="security-badge-shield">⌁</div>
+        <div class="security-badge-glow"></div>
+      </div>
+      <h2 class="login-title font-orbitron color-cyan">ACCESS GATEWAY</h2>
+      <p class="login-subtitle font-mono font-xs color-cyan">Authenticate to view live telemetry and terminal controls.</p>
+      <form id="login-form" class="login-form">
+        <div class="input-field-group">
+          <label for="operator-id" class="input-label font-orbitron">OPERATOR ID</label>
+          <div class="input-container">
+            <input type="text" id="operator-id" class="hud-input font-mono" autocomplete="username" required>
+          </div>
+        </div>
+        <div class="input-field-group">
+          <label for="decrypt-key" class="input-label font-orbitron">PASSKEY</label>
+          <div class="input-container">
+            <input type="password" id="decrypt-key" class="hud-input font-mono" autocomplete="current-password" required>
+          </div>
+        </div>
+        <div class="input-field-group">
+          <label for="totp-code" class="input-label font-orbitron">AUTH CODE</label>
+          <div class="input-container">
+            <input type="text" id="totp-code" class="hud-input font-mono" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" required>
+          </div>
+        </div>
+        <button type="submit" id="login-submit" class="hud-btn login-btn"><span class="btn-deco-bar"></span>INITIALIZE DATALINK</button>
+      </form>
+      <div id="totp-setup" class="totp-setup-panel hidden">
+        <img id="totp-qr" class="totp-qr" alt="Authenticator QR code">
+        <div class="totp-copy font-mono">Manual key: <span id="totp-manual-key"></span></div>
+      </div>
+      <div id="login-status-log" class="diagnostics-log color-amber font-mono">Awaiting credentials...</div>
+    </div>
+  </div>
+
+  <div class="crt-overlay"></div>
+  <div class="hologram-flicker"></div>
+  <div class="ambient-glow"></div>
+
+  <div class="hud-container">
+    <header class="hud-header">
+      <div class="header-left">
+        <div class="system-status-indicator active">
+          <span class="pulse-dot"></span>
+          <span class="status-lbl">MONITOR ACTIVE</span>
+        </div>
+        <div class="glitch-title" data-text="N.E.L.S.O.N. S.E.R.V.E.R // SERVER HEALTH">N.E.L.S.O.N. S.E.R.V.E.R // SERVER HEALTH</div>
+      </div>
+
+      <div class="header-center">
+        <div class="server-node">
+          <span class="node-tag">NODE:</span>
+          <span id="hostname-display" class="node-val">LOADING...</span>
+        </div>
+        <div class="server-os">
+          <span id="os-display" class="os-val">COLLECTING SYSTEM PROFILE</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="system-uptime">
+          <span class="uptime-lbl">UPTIME:</span>
+          <span id="uptime-display" class="uptime-val">00:00:00</span>
+        </div>
+        <button id="audio-toggle" class="audio-btn muted" title="Toggle Synth Audio Feed">
+          <svg class="speaker-icon" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+          <span class="audio-lbl">SYNTH: OFF</span>
+        </button>
+        <div class="hud-clock"><span id="clock-display">00:00:00</span></div>
+      </div>
+    </header>
+
+    <div class="top-actions">
+      <a href="/terminal.html" class="hud-btn nav-btn font-mono">OPEN TERMINAL</a>
+      <a href="/files.html" class="hud-btn nav-btn font-mono">FILE EXPLORER</a>
+      <button id="logout-btn" class="hud-btn nav-btn font-mono">LOG OUT</button>
+    </div>
+
+    <main class="hud-grid">
+      <section class="hud-widget cpu-widget col-span-1"><div class="widget-header"><div class="header-deco"></div><h2 class="widget-title">[CORE_PROCESSOR]</h2><div class="metric-badge" id="cpu-percent">0%</div></div><div class="widget-body"><div class="radial-stats-row"><div class="gauge-container"><svg class="circular-gauge" viewBox="0 0 100 100"><circle class="gauge-bg" cx="50" cy="50" r="42" /><circle id="cpu-gauge-bar" class="gauge-bar color-cyan" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="264" /></svg><div class="gauge-overlay"><span id="cpu-gauge-txt" class="gauge-num font-orbitron">0</span><span class="gauge-unit">%</span></div></div><div class="cpu-detail-meta"><div class="meta-item"><span class="meta-label">CORES</span><span id="cpu-cores" class="meta-value font-orbitron">-</span></div><div class="meta-item"><span class="meta-label">THERMAL</span><span id="cpu-temp" class="meta-value font-orbitron color-amber">N/A</span></div><div class="meta-item"><span class="meta-label">LOAD</span><span id="load-display" class="meta-value font-orbitron">0.00 / 0.00 / 0.00</span></div><div class="meta-item font-mono font-xs"><span id="cpu-model" class="cpu-model-txt">Calibrating chipset...</span></div></div></div><div class="chart-container mt-2"><canvas id="cpuChart"></canvas></div></div></section>
+      <section class="hud-widget memory-widget col-span-1"><div class="widget-header"><div class="header-deco"></div><h2 class="widget-title">[RAM_MATRIX]</h2><div class="metric-badge" id="ram-percent">0%</div></div><div class="widget-body"><div class="memory-progress-bars"><div class="bar-stat"><div class="bar-labels"><span>ACTIVE (USED)</span><span id="ram-active-txt" class="font-orbitron">0 GB</span></div><div class="bar-track"><div id="ram-active-bar" class="bar-fill color-magenta" style="width: 0%"></div></div></div><div class="bar-stat"><div class="bar-labels"><span>SYSTEM CACHED</span><span id="ram-cached-txt" class="font-orbitron">0 GB</span></div><div class="bar-track"><div id="ram-cached-bar" class="bar-fill color-cyan" style="width: 0%"></div></div></div><div class="bar-stat"><div class="bar-labels"><span>AVAILABLE (FREE)</span><span id="ram-free-txt" class="font-orbitron">0 GB</span></div><div class="bar-track"><div id="ram-free-bar" class="bar-fill color-green" style="width: 0%"></div></div></div></div><div class="chart-container"><canvas id="ramChart"></canvas></div></div></section>
+      <section class="hud-widget ups-widget col-span-1"><div class="widget-header"><div class="header-deco"></div><h2 class="widget-title">[UPS_POWER_GRID]</h2><div class="metric-badge color-cyan" id="ups-status-badge">STANDBY</div></div><div class="widget-body"><div id="ups-offline-panel" class="ups-error font-mono">UPS DATA SOURCE NOT DETECTED.</div><div id="ups-online-panel" class="ups-grid-details hidden"><div class="ups-header-row"><div class="power-draw-stat"><span id="ups-watts" class="power-large font-orbitron">0</span><span class="power-unit font-mono">WATTS</span></div><div class="battery-icon-col"><div class="hud-battery"><div class="battery-tip"></div><div class="battery-shell"><div id="battery-fill-pct" class="battery-fill color-green" style="height: 100%"></div></div></div><div id="battery-percent-lbl" class="battery-lbl font-orbitron">100%</div></div></div><div class="ups-meta-list font-mono font-xs"><div class="ups-meta-item"><span class="ups-lbl">DEVICE</span><span id="ups-model" class="ups-val text-right">APC UPS</span></div><div class="ups-meta-item"><span class="ups-lbl">UPS LOAD</span><span id="ups-load-pct" class="ups-val text-right">0%</span></div><div class="ups-meta-item"><span class="ups-lbl">RUNTIME</span><span id="ups-runtime" class="ups-val text-right">0.0 MIN</span></div><div class="ups-meta-item"><span class="ups-lbl">LINE IN</span><span id="ups-voltage" class="ups-val text-right">0.0 V</span></div></div><div class="chart-container mt-2"><canvas id="upsChart"></canvas></div></div></div></section>
+      <section class="hud-widget storage-widget col-span-1"><div class="widget-header"><div class="header-deco"></div><h2 class="widget-title">[STORAGE_VOLUMES]</h2></div><div class="widget-body storage-body"><div id="storage-container" class="storage-drives-list"><div class="storage-loading font-mono">SCANNING DRIVES...</div></div></div></section>
+      <section class="hud-widget network-widget col-span-1"><div class="widget-header"><div class="header-deco"></div><h2 class="widget-title">[NET_INTERFACE]</h2></div><div class="widget-body"><div class="network-rates-row"><div class="net-stat-sub"><span class="net-sub-lbl color-cyan">▲ UPLOAD</span><span id="net-tx-val" class="net-sub-num font-orbitron">0 Kbps</span><span id="net-tx-total" class="net-sub-total font-mono">SENT: 0 GB</span></div><div class="net-stat-sub"><span class="net-sub-lbl color-magenta">▼ DOWNLOAD</span><span id="net-rx-val" class="net-sub-num font-orbitron">0 Kbps</span><span id="net-rx-total" class="net-sub-total font-mono">RECV: 0 GB</span></div></div><div class="chart-container mt-1"><canvas id="netChart"></canvas></div></div></section>
+      <section class="hud-widget overview-widget col-span-1"><div class="widget-header"><div class="header-deco"></div><h2 class="widget-title">[SYSTEM_OVERVIEW]</h2></div><div class="widget-body"><div class="overview-grid"><div class="overview-card"><div class="overview-label font-mono">ROOT USAGE</div><div id="root-usage" class="overview-value font-orbitron">--</div></div><div class="overview-card"><div class="overview-label font-mono">SERVICES UP</div><div id="services-summary" class="overview-value font-orbitron">0 / 0</div></div><div class="overview-card"><div class="overview-label font-mono">DOCKER</div><div id="docker-summary" class="overview-value font-orbitron">0 / 0</div></div><div class="overview-card"><div class="overview-label font-mono">UPDATED</div><div id="updated-at" class="overview-value font-orbitron">--:--:--</div></div></div></div></section>
+      <section class="hud-widget docker-widget col-span-2 row-span-1"><div class="widget-header"><div class="header-deco"></div><h2 class="widget-title">[DOCKER_MATRIX_REACTOR]</h2><div class="docker-stats-summary font-mono font-xs">CONTAINERS: <span id="docker-active-count" class="color-green">0</span> / <span id="docker-total-count">0</span></div></div><div class="widget-body docker-body"><div class="docker-table-container"><table class="docker-table font-mono"><thead><tr><th>NAME</th><th>IMAGE</th><th>STATUS</th><th class="txt-right">CPU</th><th class="txt-right">RAM</th></tr></thead><tbody id="docker-list"><tr><td colspan="5" class="txt-center">PROBING CONTAINER ENERGY MATRIX...</td></tr></tbody></table></div></div></section>
+      <section class="hud-widget processes-widget col-span-1 row-span-1"><div class="widget-header"><div class="header-deco"></div><h2 class="widget-title">[ACTIVE_THREADS]</h2></div><div class="widget-body process-body"><div class="process-table-container"><table class="process-table font-mono"><thead><tr><th>PID</th><th>PROCESS NAME</th><th class="txt-right">CPU</th><th class="txt-right">RAM</th></tr></thead><tbody id="process-list"><tr><td colspan="4" class="txt-center">CALIBRATING PROCESSES...</td></tr></tbody></table></div></div></section>
+      <section class="hud-widget services-widget col-span-2 row-span-1"><div class="widget-header"><div class="header-deco"></div><h2 class="widget-title">[SERVICE_DAEMONS]</h2><div class="service-stats font-mono font-xs">ACTIVE: <span id="services-active-count" class="color-green">0</span> / <span id="services-total-count">0</span></div></div><div class="widget-body"><div id="services-grid" class="services-matrix-grid"><div class="service-loading font-mono">PROBING SERVICES...</div></div></div></section>
+      <section class="hud-widget terminal-widget col-span-1 row-span-1">
+        <div class="widget-header">
+          <div class="header-deco"></div>
+          <h2 class="widget-title">[TACTICAL_LOG_STREAM]</h2>
+          <button id="clear-log-btn" class="hud-btn font-mono" title="Purge Feed Logs">CLEAR</button>
+        </div>
+        <div class="widget-body terminal-body font-mono" style="display: flex; flex-direction: column; gap: 8px; flex-grow: 1;">
+          <div class="terminal-shortcuts-grid font-mono" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 6px;">
+            <button class="hud-btn font-mono font-xs color-cyan" type="button" data-shortcut="agy">RUN AGY</button>
+            <button class="hud-btn font-mono font-xs color-green" type="button" data-shortcut="prune_docker">PRUNE DOCKER</button>
+            <button class="hud-btn font-mono font-xs color-magenta" type="button" data-shortcut="clean_ram">CLEAN RAM</button>
+            <button class="hud-btn font-mono font-xs color-amber" type="button" data-shortcut="containers">CONTAINERS</button>
+            <button class="hud-btn font-mono font-xs" type="button" data-shortcut="disk">DISK HEALTH</button>
+          </div>
+          <div id="terminal-feed" class="terminal-content" style="flex-grow: 1; height: 180px;"><div class="term-line cmd-line">Awaiting authenticated telemetry stream...</div></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="hud-footer">
+      <div class="footer-left font-mono">STATUS_FEED: <span id="conn-status" class="color-amber font-orbitron">AUTH REQUIRED</span></div>
+      <div class="footer-center font-mono">READ-ONLY TELEMETRY DASHBOARD</div>
+      <div class="footer-right font-mono">REFRESH_FREQ: <span class="color-cyan">1500 MS</span></div>
+    </footer>
+  </div>
+
+  <div id="critical-alert-screen" class="alert-overlay hidden"><div class="alert-box"><div class="alert-flash">CRITICAL OVERLOAD DANGER</div><div class="alert-details font-mono" id="alert-message">SYSTEM METRICS REACHING EXTREME CRITICAL THRESHOLDS</div><div class="alert-actions"><button id="dismiss-alert-btn" class="hud-btn alert-btn font-mono">ACKNOWLEDGE DANGER</button></div></div></div>
+  <script src="index.js"></script>
+</body>
+</html>

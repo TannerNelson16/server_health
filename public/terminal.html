@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Embedded Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Share+Tech+Mono&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body class="terminal-page">
+  <div id="login-overlay" class="login-portal">
+    <div class="login-panel glass-panel">
+      <div class="security-badge-container"><div class="security-badge-shield">⌁</div><div class="security-badge-glow"></div></div>
+      <h2 class="login-title font-orbitron color-cyan">TERMINAL ACCESS</h2>
+      <p class="login-subtitle font-mono font-xs color-cyan">Authenticate to open a shell session on this server.</p>
+      <form id="login-form" class="login-form">
+        <div class="input-field-group"><label for="operator-id" class="input-label font-orbitron">OPERATOR ID</label><div class="input-container"><input type="text" id="operator-id" class="hud-input font-mono" autocomplete="username" required></div></div>
+        <div class="input-field-group"><label for="decrypt-key" class="input-label font-orbitron">PASSKEY</label><div class="input-container"><input type="password" id="decrypt-key" class="hud-input font-mono" autocomplete="current-password" required></div></div>
+        <div class="input-field-group"><label for="totp-code" class="input-label font-orbitron">AUTH CODE</label><div class="input-container"><input type="text" id="totp-code" class="hud-input font-mono" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" required></div></div>
+        <button type="submit" class="hud-btn login-btn"><span class="btn-deco-bar"></span>OPEN SHELL</button>
+      </form>
+      <div id="totp-setup" class="totp-setup-panel hidden"><img id="totp-qr" class="totp-qr" alt="Authenticator QR code"><div class="totp-copy font-mono">Manual key: <span id="totp-manual-key"></span></div></div>
+      <div id="login-status-log" class="diagnostics-log color-amber font-mono">Awaiting credentials...</div>
+    </div>
+  </div>
+
+  <div class="crt-overlay"></div>
+  <div class="hologram-flicker"></div>
+  <div class="ambient-glow"></div>
+
+  <div class="terminal-shell-layout">
+    <header class="hud-header terminal-page-header">
+      <div class="header-left"><div class="system-status-indicator active"><span class="pulse-dot"></span><span class="status-lbl">TERMINAL ACTIVE</span></div><div class="glitch-title" data-text="N.E.L.S.O.N. S.E.R.V.E.R // EMBEDDED TERMINAL">N.E.L.S.O.N. S.E.R.V.E.R // EMBEDDED TERMINAL</div></div>
+      <div class="header-center"><div class="server-node"><span class="node-tag">SESSION USER:</span><span id="terminal-user" class="node-val">LOADING...</span></div></div>
+      <div class="header-right"><a href="/" class="hud-btn nav-btn font-mono">DASHBOARD</a><button id="logout-btn" class="hud-btn nav-btn font-mono">LOG OUT</button></div>
+    </header>
+
+    <main class="terminal-main-panel">
+      <div class="terminal-shell-box">
+        <div class="terminal-banner font-mono">One persistent shell session. Close the page and return later to reattach. Use the quick input box below when voice or swipe text is more convenient.</div>
+        <div id="terminal-viewport" class="terminal-viewport terminal-xterm-host"></div>
+        <div class="terminal-input-panel font-mono">
+          <label for="terminal-live-input" class="terminal-status-label">QUICK INPUT</label>
+          <div class="terminal-control-row">
+            <button id="terminal-restart-btn" class="hud-btn nav-btn font-mono terminal-control-btn" type="button">REATTACH</button>
+            <button id="terminal-send-btn" class="hud-btn nav-btn font-mono terminal-control-btn" type="button">SEND</button>
+            <button id="terminal-up-btn" class="hud-btn nav-btn font-mono terminal-control-btn color-cyan" type="button">▲ UP</button>
+            <button id="terminal-ctrl-r-btn" class="hud-btn nav-btn font-mono terminal-control-btn color-amber" type="button">CTRL+R</button>
+            <button id="terminal-ctrl-c-btn" class="hud-btn nav-btn font-mono terminal-control-btn" type="button">CTRL+C</button>
+            <button id="terminal-ctrl-d-btn" class="hud-btn nav-btn font-mono terminal-control-btn" type="button">CTRL+D</button>
+            <button id="terminal-ctrl-l-btn" class="hud-btn nav-btn font-mono terminal-control-btn" type="button">CTRL+L</button>
+          </div>
+          <div class="terminal-live-input-wrap">
+            <span id="terminal-connection-dot" class="terminal-connection-dot"></span>
+            <input id="terminal-live-input" class="terminal-live-input font-mono" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Voice, swipe, or type here, then tap Send.">
+          </div>
+          <div id="terminal-status-copy" class="terminal-status-copy">Live session ready.</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.js"></script>
+  <script src="terminal.js"></script>
+</body>
+</html>
