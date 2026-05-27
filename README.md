@@ -1,41 +1,43 @@
-# Holographic Server Health Telemetry Dashboard
+# 🧬 Cyberpunk Server Health Telemetry & Management Dashboard
 
-A highly futuristic, cyberpunk-themed server health dashboard. Monitore system metrics, UPS telemetry, active Docker Matrix Reactor states, and perform cleanups via an interactive, secure Holographic SSH Terminal.
-
----
-
-## 🚀 Key Features
-* Tailored custom software architecture optimized for NelsonServer.
-* Robust configuration models with clean environment variable fallback systems.
-* Seamless integration with self-hosted bare repository networks and off-site cloud backups.
+A highly customized server health telemetry dashboard. Monitor real-time system metrics, UPS battery levels, and whitelisted directories. Includes an interactive SSH terminal secured by TOTP 2FA, allowing system cleanups right in the browser.
 
 ---
 
-## 🛠️ Technology Stack
-* **Core**: Node.js, Express, WebSocket streaming, Speakeasy TOTP secure auth, Web Audio sound synthesis
-* **Environment**: Linux Server deployment compatibility.
+## 🔬 Core Features & Architecture
+### 🔬 Diagnostic telemetries
+* **Guarded Web Pseudo-Terminal**: Full interactive terminal sessions powered by **node-pty** over WebSockets, secured with two-factor Speakeasy TOTP authentication.
+* **Systemd Controller Matrix**: Displays status and allows managing/restarting of core services (`docker`, `nginx`, `cups`, `bluetooth`, `compressor`, `hejdiswan`, etc.).
+* **Real-time Telemetry Dashboard**: Continually monitors CPU usage, memory stats, whitelisted filesystem paths, and APC UPS battery metrics.
 
 ---
 
-## 📦 Local Installation & Setup
-
-1. Install modules: `npm install`
-2. Start server: `node server.js`
-3. Open `http://localhost:6001` (or your reverse-proxied production domain)
+## 🛠️ Technology Stack & Environment
+* **Core Technologies**: Node.js, Express, WebSockets, node-pty, Speakeasy TOTP, Multer, systemd monitoring
+* **Deployment Workspace**: NelsonServer private self-hosted infrastructure.
 
 ---
 
-## 📡 NelsonServer Dual-Push Deployment Configuration
+## 📦 Setup & Local Installation
+1. Install project dependencies: `npm install`
+2. Setup TOTP and admin credentials in your environment variables:
+   * `SERVER_HEALTH_USERNAME` & `SERVER_HEALTH_PASSWORD`
+   * `SERVER_HEALTH_TOTP_SECRET_PATH` (points to `server_health_totp.json`)
+3. Launch dashboard service: `node server.js` (runs on default port `3030` or configured port `6001`)
 
-This repository is configured with **automatic local & cloud synchronization**! 
+---
 
-* **Local bare repository**: `/srv/git/server_health.git`
-* **GitHub remote**: `git@github.com:TannerNelson16/server_health.git`
+## 📡 NelsonServer Dual-Push Configuration
 
-### Secure Dual-Push
-Whenever you run `git push origin`, it instantly and securely uploads your commits to **both** your local private bare repository on NelsonServer and your off-site GitHub account in a single step!
+This repository is permanently configured with a dual-remote pipeline:
+* **Local Bare Server Repository**: `/srv/git/server_health.git`
+* **GitHub Repository**: `git@github.com:TannerNelson16/server_health.git`
 
+### Unified Push
+Whenever you make commits, a single:
 ```bash
 git push origin main
 ```
-*Your secrets, `.env` config credentials, and local databases are protected locally in your `.gitignore` shield, ensuring only clean source code reaches GitHub.*
+instantly synchronizes your codebase with **both** your local private server and your GitHub account at the same time!
+
+*All private configuration credentials (`.env`), databases, and large media files are completely isolated locally via `.gitignore` shields, ensuring only pristine source code reaches GitHub.*
